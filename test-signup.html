@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Supabase Signup</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { color: #333; }
+    .test-section {
+      margin: 20px 0;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    button {
+      background: #6366f1;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #4f46e5; }
+    .result {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .success { background: #d1fae5; color: #065f46; }
+    .error { background: #fee2e2; color: #991b1b; }
+    .info { background: #dbeafe; color: #1e40af; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Supabase Signup Diagnostic Tool</h1>
+    
+    <div class="test-section">
+      <h3>Step 1: Check Environment Variables</h3>
+      <button onclick="checkEnv()">Check Env Vars</button>
+      <div id="envResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>Step 2: Test Supabase Connection</h3>
+      <button onclick="testConnection()">Test Connection</button>
+      <div id="connectionResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>Step 3: Test Signup</h3>
+      <input type="email" id="testEmail" placeholder="test@example.com" value="test@example.com">
+      <input type="password" id="testPassword" placeholder="password123" value="password123">
+      <button onclick="testSignup()">Test Signup</button>
+      <div id="signupResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>Step 4: Check Auth Settings</h3>
+      <button onclick="checkAuthSettings()">Check Auth Settings</button>
+      <div id="authResult" class="result"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { supabase } from '/src/lib/supabaseClient.js';
+    
+    window.supabase = supabase;
+
+    window.checkEnv = function() {
+      const url = import.meta.env.VITE_SUPABASE_URL;
+      const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      
+      const result = document.getElementById('envResult');
+      
+      if (!url || !key) {
+        result.className = 'result error';
+        result.textContent = '❌ Missing environment variables!\n\n' +
+          'VITE_SUPABASE_URL: ' + (url || 'MISSING') + '\n' +
+          'VITE_SUPABASE_ANON_KEY: ' + (key ? 'SET (length: ' + key.length + ')' : 'MISSING') + '\n\n' +
+          'Make sure .env.local exists and restart dev server!';
+      } else {
+        result.className = 'result success';
+        result.textContent = '✅ Environment variables found!\n\n' +
+          'URL: ' + url + '\n' +
+          'Key: ' + key.substring(0, 20) + '... (length: ' + key.length + ')';
+      }
+    };
+
+    window.testConnection = async function() {
+      const result = document.getElementById('connectionResult');
+      result.className = 'result info';
+      result.textContent = '🔄 Testing connection...';
+      
+      try {
+        // Test basic connection
+        const { data, error } = await supabase.from('profiles').select('count');
+        
+        if (error) {
+          result.className = 'result error';
+          result.textContent = '❌ Connection failed!\n\n' +
+            'Error: ' + error.message + '\n' +
+            'Code: ' + error.code + '\n' +
+            'Details: ' + JSON.stringify(error, null, 2);
+        } else {
+          result.className = 'result success';
+          result.textContent = '✅ Connection successful!\n\n' +
+            'Response: ' + JSON.stringify(data, null, 2);
+        }
+      } catch (err) {
+        result.className = 'result error';
+        result.textContent = '❌ Connection error!\n\n' +
+          'Error: ' + err.message + '\n' +
+          'Stack: ' + err.stack;
+      }
+    };
+
+    window.testSignup = async function() {
+      const email = document.getElementById('testEmail').value;
+      const password = document.getElementById('testPassword').value;
+      const result = document.getElementById('signupResult');
+      
+      result.className = 'result info';
+      result.textContent = '🔄 Attempting signup...';
+      
+      try {
+        console.log('Signup attempt:', { email });
+        
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              display_name: 'Test User'
+            }
+          }
+        });
+        
+        console.log('Signup response:', { data, error });
+        
+        if (error) {
+          result.className = 'result error';
+          result.textContent = '❌ Signup failed!\n\n' +
+            'Message: ' + error.message + '\n' +
+            'Status: ' + error.status + '\n' +
+            'Code: ' + (error.code || 'N/A') + '\n\n' +
+            'Full error:\n' + JSON.stringify(error, null, 2) + '\n\n' +
+            'Check browser console (F12) for more details.';
+        } else {
+          result.className = 'result success';
+          result.textContent = '✅ Signup successful!\n\n' +
+            'User ID: ' + (data.user?.id || 'N/A') + '\n' +
+            'Email: ' + (data.user?.email || 'N/A') + '\n' +
+            'Has Session: ' + (data.session ? 'Yes' : 'No') + '\n\n' +
+            (data.session 
+              ? '✅ User is logged in immediately!'
+              : '⚠️ User created but no session. Email confirmation may be required.\n\n' +
+                'Go to Supabase Dashboard → Authentication → Providers → Email\n' +
+                'Disable "Confirm email" to allow immediate login.') +
+            '\n\nFull response:\n' + JSON.stringify(data, null, 2);
+        }
+      } catch (err) {
+        result.className = 'result error';
+        result.textContent = '❌ Signup error!\n\n' +
+          'Error: ' + err.message + '\n' +
+          'Type: ' + err.constructor.name + '\n\n' +
+          'Stack:\n' + err.stack;
+      }
+    };
+
+    window.checkAuthSettings = async function() {
+      const result = document.getElementById('authResult');
+      result.className = 'result info';
+      result.textContent = '🔄 Checking auth settings...';
+      
+      try {
+        // Try to get current session
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        
+        // Try to get user
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        
+        result.className = 'result info';
+        result.textContent = 'Auth Status:\n\n' +
+          'Current Session: ' + (session ? 'Active' : 'None') + '\n' +
+          'Current User: ' + (user ? user.email : 'None') + '\n\n' +
+          'Session Error: ' + (sessionError?.message || 'None') + '\n' +
+          'User Error: ' + (userError?.message || 'None') + '\n\n' +
+          'Note: Check Supabase Dashboard → Authentication → Providers\n' +
+          'Make sure Email provider is enabled and "Confirm email" is disabled.';
+      } catch (err) {
+        result.className = 'result error';
+        result.textContent = 'Error checking auth: ' + err.message;
+      }
+    };
+
+    // Auto-run env check on load
+    setTimeout(checkEnv, 500);
+  </script>
+</body>
+</html>
+

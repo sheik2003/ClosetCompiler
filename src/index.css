@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #a78bfa;
+  --color-accent-hover: #8b5cf6;
+  --color-accent-light: #c4b5fd;
+}
+
+@layer base {
+  body {
+    @apply bg-gradient-to-br from-gray-50 via-white to-gray-100 text-gray-900 font-sans;
+  }
+  
+  * {
+    @apply transition-colors duration-200;
+  }
+}
+
+/* React Calendar Custom Styles */
+.react-calendar {
+  @apply w-full border-none bg-transparent;
+}
+
+.react-calendar__tile {
+  @apply rounded-lg p-3 hover:bg-purple-50 transition-all;
+}
+
+.react-calendar__tile--active {
+  @apply bg-purple-500 text-white;
+}
+
+.react-calendar__tile--now {
+  @apply bg-purple-100 font-semibold;
+}
+
+.react-calendar__navigation button {
+  @apply rounded-lg hover:bg-purple-50 font-medium;
+}
+
+.react-calendar__navigation button:enabled:hover,
+.react-calendar__navigation button:enabled:focus {
+  @apply bg-purple-100;
+}
+
+/* Card hover effect */
+.card-hover {
+  @apply hover:-translate-y-1 hover:shadow-xl transition-all duration-300;
+}
+
+/* Frosted glass effect */
+.frosted-glass {
+  @apply backdrop-blur-lg bg-white/80;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+/* Hide scrollbar */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* React-RND Resize Handle Styles */
+.resize-handle {
+  transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+
+.resize-handle:hover {
+  transform: scale(1.25);
+  box-shadow: 0 4px 12px rgba(147, 51, 234, 0.4) !important;
+}
+
+.resize-handle:active {
+  transform: scale(1.1);
+}
+
+/* Canvas item selection */
+.react-draggable-dragging {
+  cursor: grabbing !important;
+}
+
+/* Smooth canvas interactions */
+.react-draggable {
+  transition: filter 0.2s ease;
+}
+
+.react-draggable-dragging {
+  filter: brightness(1.05);
+}
